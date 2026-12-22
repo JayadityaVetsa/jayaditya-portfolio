@@ -1,275 +1,262 @@
-import { useEffect, useRef, useState } from 'react';
-import { MotionConfig, motion, useReducedMotion, useScroll, useSpring, useTransform, type Variants } from 'framer-motion';
-import { ArrowDownRight, ArrowUpRight, Github, Linkedin, Mail, Menu, X } from 'lucide-react';
-import { track } from '@vercel/analytics';
+import { useId, useRef, useState, type ReactNode } from 'react'
+import { track } from '@vercel/analytics'
+import { FaGithub, FaLinkedin } from 'react-icons/fa6'
 import {
-  education,
-  experience,
-  highlights,
-  moreProjects,
-  organizations,
-  profile,
-  research,
-  selectedProjects,
-  type LinkItem,
-  type Project,
-} from './data/portfolio';
+  archive, papers, profile, projects, spline, studies,
+  type DemoProject, type Measurement, type Project,
+} from './data/portfolio'
 
-const navItems = [
-  { id: 'work', label: 'Work' },
-  { id: 'research', label: 'Research' },
-  { id: 'experience', label: 'Experience' },
-  { id: 'campus', label: 'At UT' },
-  { id: 'about', label: 'About' },
-  { id: 'contact', label: 'Contact' },
-];
-
-const reveal: Variants = {
-  hidden: { opacity: 0, y: 32 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.7, ease: [0.22, 1, 0.36, 1] } },
-};
-
-const stagger: Variants = {
-  hidden: {},
-  visible: { transition: { staggerChildren: 0.08 } },
-};
-
-function useActiveSection() {
-  const [active, setActive] = useState('work');
-
-  useEffect(() => {
-    const observers = navItems.map(({ id }) => {
-      const element = document.getElementById(id);
-      if (!element) return undefined;
-      const observer = new IntersectionObserver(
-        ([entry]) => entry.isIntersecting && setActive(id),
-        { rootMargin: '-24% 0px -65% 0px', threshold: 0.02 },
-      );
-      observer.observe(element);
-      return observer;
-    });
-    return () => observers.forEach((observer) => observer?.disconnect());
-  }, []);
-
-  return active;
+function Arrow({ direction = 'out' }: { direction?: 'out' | 'left' | 'right' | 'up' }) {
+  return <svg className={`arrow ${direction}`} width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+    <path d="M2 8h12m-6-6 6 6-6 6" />
+  </svg>
 }
 
-function scrollTo(id: string) {
-  document.getElementById(id)?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+function Link({ href, label, children, className }: {
+  href: string
+  label: string
+  children?: ReactNode
+  className?: string
+}) {
+  const mail = href.startsWith('mailto:')
+  return <a href={href} className={className} target={mail ? undefined : '_blank'} rel={mail ? undefined : 'noreferrer'} onClick={() => {
+    if (import.meta.env.PROD && import.meta.env.VITE_TRACK_CLICKS === 'true') {
+      track(href === profile.resume ? 'resume_open' : 'portfolio_link_click', { label })
+    }
+  }}>
+    {children ?? <>{label} <Arrow /></>}
+  </a>
 }
 
-function Reveal({ children, className = '' }: { children: React.ReactNode; className?: string }) {
-  const reduced = useReducedMotion();
-  return <motion.div className={className} initial={reduced ? false : 'hidden'} whileInView="visible" viewport={{ once: true, amount: 0.12 }} variants={reveal}>{children}</motion.div>;
-}
-
-function MotionStudy() {
-  const ref = useRef<HTMLDivElement>(null);
-  const reduced = useReducedMotion();
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] });
-  const rotate = useTransform(scrollYProgress, [0, 1], [-14, 20]);
-  const y = useTransform(scrollYProgress, [0, 1], [30, -30]);
-  return (
-    <div ref={ref} className="motion-study" aria-hidden="true">
-      <div className="study-label"><span>FIELD NOTES / 001</span><span>Motion & perception</span></div>
-      <motion.svg viewBox="0 0 440 440" style={reduced ? {} : { rotate, y }}>
-        <defs><pattern id="study-grid" width="28" height="28" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="currentColor" opacity=".18" /></pattern><linearGradient id="path-color" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#bb5428" /><stop offset="1" stopColor="#537b73" /></linearGradient></defs>
-        <rect width="440" height="440" fill="url(#study-grid)" />
-        {[110, 155, 200].map(r => <circle key={r} cx="220" cy="220" r={r} fill="none" stroke="currentColor" strokeOpacity=".15" strokeDasharray={r === 155 ? '3 8' : undefined} />)}
-        <path d="M20 220H420M220 20V420" stroke="currentColor" strokeOpacity=".12" />
-        <ellipse cx="220" cy="220" rx="175" ry="75" transform="rotate(-38 220 220)" fill="none" stroke="currentColor" strokeOpacity=".2" />
-        <motion.path d="M65 305C85 160 145 93 222 149S365 348 377 208C387 92 273 68 217 222S83 377 65 305" fill="none" stroke="url(#path-color)" strokeWidth="3" strokeLinecap="round" initial={reduced ? false : { pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 2.2, ease: 'easeInOut', delay: .3 }} />
-        {[[65,305],[222,149],[377,208],[217,222]].map(([cx,cy],i) => <g key={i}><circle cx={cx} cy={cy} r="11" fill="#f5f3ed" stroke="#ae4e29" strokeWidth="1" /><circle cx={cx} cy={cy} r="3" fill="#ae4e29" /></g>)}
-        <text x="233" y="241" fontSize="10" fill="currentColor" fontFamily="monospace">SE(3)</text>
-      </motion.svg>
-      <div className="study-footer"><span><i /> FROM OBSERVATION TO ACTION</span><span>JV / 2026</span></div>
-    </div>
-  );
-}
-
-function ExternalLink({ link, className = '' }: { link: LinkItem; className?: string }) {
-  const isMail = link.href.startsWith('mailto:');
-  return (
-    <a className={className} href={link.href} onClick={() => {
-      if (import.meta.env.PROD && import.meta.env.VITE_TRACK_CLICKS === 'true') {
-        track(link.href === profile.resumeUrl ? 'resume_open' : 'portfolio_link_click', { label: link.label });
-      }
-    }} {...(!isMail ? { target: '_blank', rel: 'noreferrer' } : {})}>
-      {link.label}
-      {!isMail && <ArrowUpRight size={15} aria-hidden="true" />}
+function Header() {
+  return <header>
+    <a className="initials" href="#top" aria-label="Jayaditya Vetsa home">
+      <img src="/favicon.svg" width="56" height="48" alt="" />
     </a>
-  );
+    <nav aria-label="Main">
+      <a href="#research">Research</a>
+      <a href="#work">Projects</a>
+      <a href="#about">About</a>
+      <a className="contact-link" href="#contact">Contact</a>
+      <Link href={profile.resume} className="resume" label="Résumé" />
+    </nav>
+  </header>
 }
 
-function Nav() {
-  const active = useActiveSection();
-  const [open, setOpen] = useState(false);
-  useEffect(() => {
-    const close = (event: KeyboardEvent) => { if (event.key === 'Escape') setOpen(false); };
-    window.addEventListener('keydown', close);
-    return () => window.removeEventListener('keydown', close);
-  }, []);
-  const select = (id: string) => {
-    scrollTo(id);
-    setOpen(false);
-  };
+function Introduction() {
+  return <section className="intro" aria-labelledby="name">
+    <h1 id="name">{profile.name}</h1>
+    <div className="bio">
+      <p>I study computer science in the Robotics Honors Program at <a href="#aibo">UT Austin</a>, where I work on locomotion and contact control for Aibo.</p>
+      <p>At <a href="#concert">UT Dallas</a>, I’m figuring out how two robots can pass an object to each other while they’re both moving.</p>
+    </div>
+    <div className="social">
+      <Link label="Email" href={`mailto:${profile.email}`}>
+        <svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.7" fill="none" aria-hidden="true">
+          <rect x="2" y="4.5" width="20" height="15" rx="2.2" /><path d="m3 6 9 7 9-7" />
+        </svg>
+        Email
+      </Link>
+      <Link label="GitHub" href={profile.github}><FaGithub aria-hidden="true" />GitHub</Link>
+      <Link label="LinkedIn" href={profile.linkedin}><FaLinkedin aria-hidden="true" />LinkedIn</Link>
+    </div>
+  </section>
+}
 
-  return (
-    <header className="site-nav">
-      <a className="wordmark" href="#top" aria-label="Jayaditya Vetsa home">JV</a>
-      <nav className="nav-links" aria-label="Primary navigation">
-        {navItems.map((item) => (
-          <button key={item.id} aria-current={active === item.id ? 'location' : undefined} className={active === item.id ? 'active' : ''} type="button" onClick={() => select(item.id)}>
-            {item.label}
-          </button>
-        ))}
-      </nav>
-      <div className="nav-end">
-        <ExternalLink link={{ label: 'Resume', href: profile.resumeUrl }} className="resume-link" />
-        <button className="menu-button" type="button" aria-expanded={open} aria-label="Toggle navigation" onClick={() => setOpen(!open)}>
-          {open ? <X size={19} /> : <Menu size={19} />}
+function Plot({ plots, study }: { plots: Measurement[], study: string }) {
+  const [index, setIndex] = useState(0)
+  const [open, setOpen] = useState(false)
+  const infoId = useId()
+  const { title, unit, labels, values, scope, takeaway, explanation } = plots[index]
+  const max = unit === '%' ? 100 : Math.max(...values)
+  const places = unit === '%' ? 0 : unit === 'cm' ? 1 : 2
+
+  return <figure aria-label={`Measurements for ${study}`} onKeyDown={event => {
+    if (event.key === 'Escape') setOpen(false)
+  }}>
+    <figcaption>
+      <div className="metric">
+        <strong>{title}</strong>
+        <button type="button" className="info" aria-label={`How to read ${title.toLowerCase()}`}
+          aria-expanded={open} aria-controls={infoId} onClick={() => setOpen(!open)}>
+          <span aria-hidden="true">i</span>
         </button>
       </div>
-      {open && (
-        <nav className="mobile-nav" aria-label="Mobile navigation">
-          {navItems.map((item) => <button key={item.id} type="button" onClick={() => select(item.id)}>{item.label}</button>)}
-          <ExternalLink link={{ label: 'Resume', href: profile.resumeUrl }} />
-        </nav>
-      )}
-    </header>
-  );
+      <div className="switch">
+        <small>{index + 1} / {plots.length}</small>
+        {([-1, 1] as const).map(step => {
+          const direction = step < 0 ? 'Previous' : 'Next'
+          return <button key={step} type="button" aria-label={`${direction} measurement for ${study}`}
+            onClick={() => {
+              setOpen(false)
+              setIndex((index + step + plots.length) % plots.length)
+            }}>
+            <Arrow direction={step < 0 ? 'left' : 'right'} />
+          </button>
+        })}
+      </div>
+    </figcaption>
+    <div className="explanation" id={infoId} hidden={!open}>{explanation}</div>
+    <div aria-live="polite" aria-atomic="true">
+      <span className="sr-only">{title}, {index + 1} of {plots.length}. </span>
+      <div className="takeaway">{takeaway}</div>
+      <div className="scope">{scope}</div>
+      {values.map((value, row) => (
+        <div className="measure" key={labels[row]}>
+          <div>{labels[row]} <b>{value.toFixed(places)}{places > 0 && unit !== '°' && ' '}{unit}</b></div>
+          <div className="bar" style={{ width: `${100 * value / max}%` }} />
+        </div>
+      ))}
+    </div>
+  </figure>
 }
 
-function Section({ id, eyebrow, title, children }: { id: string; eyebrow: string; title: string; children: React.ReactNode }) {
-  return (
-    <section id={id} className="section">
-      <Reveal className="section-heading">
-        <span className="eyebrow">{eyebrow}</span>
-        <h2>{title}</h2>
-      </Reveal>
-      {children}
-    </section>
-  );
+function Research() {
+  return <section id="research">
+    <h2>Research</h2>
+    {studies.map(study => <article className="study" key={study.id} id={study.id}>
+      <div>
+        <div className="affiliation"><strong>{study.institution}</strong> <span>{study.date}</span></div>
+        <h3>{study.title}</h3>
+        <p>{study.summary}</p>
+        <details>
+          <summary>Research notes</summary>
+          {study.notes.map(note => <p key={note}>{note}</p>)}
+        </details>
+      </div>
+      <Plot plots={study.plots} study={study.title} />
+    </article>)}
+    <div className="papers">
+      <h3>Papers &amp; preprints</h3>
+      <ul>
+        {papers.map(paper => <li key={paper.title}>
+          <div>
+            {paper.href ? <Link href={paper.href} label={paper.title} /> : paper.title}
+            {paper.repo && <Link className="code" href={`${profile.github}/${paper.repo}`} label="Code" />}
+          </div>
+          <span>{paper.status}</span>
+        </li>)}
+      </ul>
+    </div>
+  </section>
 }
 
-function ProjectRow({ project, index }: { project: Project; index: number }) {
-  return (
-    <Reveal><article className="project-row">
-      <div className="project-index" aria-hidden="true">{String(index + 1).padStart(2, '0')}</div>
-      <div className="project-main">
-        <div className="project-meta"><span>{project.category}</span><span>{project.year}</span></div>
-        <h3>{project.title}</h3>
-        <p>{project.summary}</p>
-        <p className="project-impact">{project.impact}</p>
-        <div className="tag-row">{project.technologies.map((tech) => <span key={tech}>{tech}</span>)}</div>
+function ProjectLinks({ project }: { project: Project }) {
+  return <div className="project-links">
+    <Link href={`${profile.github}/${project.repo}`} label="GitHub" />
+    {project.extra && <Link href={project.extra[1]} label={project.extra[0]} />}
+  </div>
+}
+
+function ProjectRow({ project }: { project: DemoProject }) {
+  const dialog = useRef<HTMLDialogElement>(null)
+  const video = useRef<HTMLVideoElement>(null)
+  const { file, kind, caption } = project.demo
+  const poster = `/demos/${file}.webp`
+  function playDemo() {
+    dialog.current?.showModal()
+    const player = video.current!
+    player.src = `/demos/${file}.mp4`
+    // Native controls remain available when autoplay is restricted.
+    player.play().catch(() => {})
+  }
+  function stopDemo() {
+    const player = video.current!
+    player.pause()
+    player.removeAttribute('src')
+    player.load()
+  }
+  return <article className="project-row">
+    <button type="button" className="demo-thumb" onClick={playDemo}
+      aria-label={`Play ${project.title} demo`} aria-haspopup="dialog">
+      <img src={poster} alt="" loading="lazy" width="480" height="270" />
+      <svg aria-hidden="true" width="36" height="36" viewBox="0 0 36 36">
+        <circle cx="18" cy="18" r="17" fill="currentColor" stroke="white" />
+        <path d="M15 11.5 25 18 15 24.5Z" fill="white" />
+      </svg>
+    </button>
+    <div className="project-info">
+      <h3>{project.title}</h3><span>{project.period}</span>
+      <ProjectLinks project={project} />
+    </div>
+    <p>{project.summary}</p>
+    <dialog ref={dialog} aria-labelledby={file+'-title'} aria-describedby={file+'-caption'} onClose={stopDemo}
+      onClick={event => { if (event.target === event.currentTarget) dialog.current?.close() }}>
+      <div className="demo-body">
+        <div className="demo-header">
+          <h3 id={file+'-title'}>{project.title}</h3>
+          <button type="button" aria-label="Close demo" onClick={() => dialog.current?.close()}>×</button>
+        </div>
+        <video ref={video} playsInline muted controls preload="none" aria-label={`${project.title} · ${kind}`} />
+        <p id={file+'-caption'}><strong>{kind}.</strong> {caption}</p>
       </div>
-      <div className="project-links">
-        {project.links.map((link) => <ExternalLink link={link} key={link.href} className="project-link" />)}
+    </dialog>
+  </article>
+}
+
+function Projects() {
+  return <section id="work">
+    <h2>Projects</h2>
+    <article className="feature">
+      <div>
+        <span>{spline.period}</span>
+        <h3>{spline.title}</h3>
+        <p>{spline.summary}</p>
+        <ProjectLinks project={spline} />
       </div>
-    </article></Reveal>
-  );
+      <figure>
+        <video controls playsInline muted preload="none" poster="/splineflow.webp" src="/splineflow.mp4" width="640" height="240" aria-label="Side-by-side MuJoCo simulations of a Franka Panda arm at twice the speed" />
+        <figcaption><span>Step-by-step · 0 of 2 passed</span><span>Smooth curve · 2 of 2 passed</span></figcaption>
+      </figure>
+    </article>
+    {projects.map(project => <ProjectRow project={project} key={project.repo} />)}
+    <details className="archive">
+      <summary>More projects ({archive.length})</summary>
+      {archive.map(project => <ProjectRow project={project} key={project.repo} />)}
+    </details>
+  </section>
+}
+
+function About() {
+  return <section id="about">
+    <h2>About me</h2>
+    <div className="background">
+      <div id="campus">
+        <h3>At UT Austin</h3>
+        <p>I’m working toward a B.S. in Computer Science and a minor in Robotics. I’m in the Robotics Honors Program, with a 4.0 GPA and an expected graduation date of May 2029.</p>
+        <p>I joined two robotics teams in September 2026. On the Raytheon AVC software team at <strong>Texas Aerial Robotics</strong>, I tested how a five-joint arm tracks a path in Gazebo when you halve the physics step from 1 ms to 0.5 ms.</p>
+        <p>I’m also a state estimation and perception engineer at <strong>Texas Humanoids</strong>, where I’m setting up our ROS 2 and OpenCV tools.</p>
+      </div>
+      <div id="experience">
+        <h3>Before college</h3>
+        <p>I spent three summers (2023–25) as a machine learning intern at <strong>Calimatic Ed Tech</strong>. I deployed a Python search and question-answering service on Azure and automated lead tracking with n8n.</p>
+        <p>In 2025, my <strong>Young Investors Society</strong> team made the global top 24 out of 650+ teams. After 100 hours researching Arista Networks, I got to pitch it in New York.</p>
+        <p>I also co-founded Rouse High School’s <strong>Science Olympiad</strong> team, which grew to over 150 members, and taught math to more than 100 students through the <strong>North South Foundation</strong>.</p>
+      </div>
+    </div>
+  </section>
 }
 
 function App() {
-  const { scrollYProgress } = useScroll();
-  const reduced = useReducedMotion();
-  const progress = useSpring(scrollYProgress, { stiffness: 160, damping: 30, restDelta: .001 });
-  const [showMore, setShowMore] = useState(false);
-  return (
-    <MotionConfig reducedMotion="user">
-    <div id="top" className="app-shell">
-      <a className="skip-link" href="#work">Skip to selected work</a>
-      <motion.div className="scroll-progress" style={{ scaleX: reduced ? scrollYProgress : progress }} aria-hidden="true" />
-      <Nav />
-      <main>
-        <section className="hero" aria-labelledby="hero-title">
-          <div className="hero-layout"><div className="hero-copy">
-          <motion.p className="hero-kicker" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45 }}>
-            {profile.location} <span className="kicker-dot" /> UT Austin · Robotics Honors
-          </motion.p>
-          <motion.h1 id="hero-title" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.08 }}>
-            From perception<br />to <em>possibility.</em>
-          </motion.h1>
-          <motion.p className="hero-intro" initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.16 }}>
-            I’m Jayaditya Vetsa, a computer science student at UT Austin. I build systems that connect machine learning to the physical world—and tools that make complex ideas useful.
-          </motion.p>
-          <motion.div className="hero-actions" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.24 }}>
-            <button type="button" className="primary-action" onClick={() => scrollTo('work')}>Explore selected work <ArrowDownRight size={17} /></button>
-            <ExternalLink link={{ label: 'View resume', href: profile.resumeUrl }} className="text-action" />
-            <ExternalLink link={{ label: 'Email me', href: `mailto:${profile.email}` }} className="text-action" />
-          </motion.div>
-          <div className="hero-affiliation">Computer Science <span>/</span> Robotics <span>/</span> Applied ML</div>
-          </div><MotionStudy /></div>
-          <motion.div className="highlights" variants={stagger} initial="hidden" animate="visible">
-            {highlights.map((item) => <motion.div key={item.label} variants={reveal}><strong>{item.value}</strong><span>{item.label}</span></motion.div>)}
-          </motion.div>
-          <a className="scroll-cue" href="#work">A closer look <ArrowDownRight size={16} /></a>
-        </section>
-
-        <Section id="work" eyebrow="Selected work" title="Research-minded engineering, made useful.">
-          <Reveal><p className="section-intro">Robot control, autonomous flight, developer tools, and quantitative research. Built to be measured, inspected, and used.</p></Reveal>
-          <div className="project-list">{selectedProjects.map((project, index) => <ProjectRow key={project.title} project={project} index={index} />)}</div>
-          <Reveal className="more-work">
-            <div className="more-work-heading"><button className="archive-toggle" type="button" aria-expanded={showMore} aria-controls="project-archive" onClick={() => setShowMore(!showMore)}>{showMore ? '− Close' : '+ Explore'} the project archive <span>{moreProjects.length} projects</span></button><ExternalLink link={{ label: 'All repositories', href: profile.github }} className="text-action" /></div>
-            <div id="project-archive" className="more-projects" hidden={!showMore}>
-              {moreProjects.map((project) => (
-                <article key={project.title}>
-                  <span>{project.category} · {project.year}</span>
-                  <h3>{project.title}</h3>
-                  <p>{project.summary}</p>
-                  <ExternalLink link={project.links[0]} className="compact-link" />
-                </article>
-              ))}
-            </div>
-          </Reveal>
-        </Section>
-
-        <Section id="research" eyebrow="Research" title="Careful methods across different domains.">
-          <div className="research-list">
-            {research.map((item) => <Reveal key={item.title}><article><p>{item.label}</p><div><h3>{item.title}</h3><span>{item.text}</span>{item.link && <ExternalLink link={item.link} className="compact-link" />}</div></article></Reveal>)}
-          </div>
-        </Section>
-
-        <Section id="experience" eyebrow="Experience" title="Technical work with room for leadership.">
-          <div className="experience-list">
-            {experience.map((item) => (
-              <Reveal key={`${item.title}-${item.organization}`}><article>
-                <div><p>{item.period}</p><h3>{item.title}</h3><span>{item.organization}</span></div>
-                <div><p>{item.summary}</p><ul>{item.highlights.map((highlight) => <li key={highlight}>{highlight}</li>)}</ul></div>
-              </article></Reveal>
-            ))}
-          </div>
-        </Section>
-
-        <Section id="campus" eyebrow="At UT Austin" title="Building alongside the team.">
-          <Reveal><p className="section-intro">Bringing perception, software, and controls into student robotics at UT.</p></Reveal>
-          <div className="organization-grid">{organizations.map((org, index) => <Reveal key={org.name}><article className="organization-card"><div className="org-top"><span className="eyebrow">{org.area}</span><span className="org-number">0{index + 1}</span></div><h3>{org.name}</h3><p className="org-role">{org.role}</p><p className="org-period">{org.period}</p><p>{org.text}</p><span className="org-school">The University of Texas at Austin</span></article></Reveal>)}</div>
-        </Section>
-
-        <Section id="about" eyebrow="About" title="Curiosity, backed by careful work.">
-          <Reveal className="about-grid">
-            <div><p>I’m interested in how machines understand the world—and how we know when they get it right.</p><p>At UT Austin, I’m studying computer science in the Robotics Honors Program. My work spans robot learning, autonomous systems, computational biology, and financial tools, with an emphasis on reproducible experiments and useful software.</p><p className="about-signature">Jayaditya Vetsa <span>Austin, TX</span></p></div>
-            <aside><p className="eyebrow">Education</p><h3>{education.school}</h3><span>{education.detail}</span><ul>{education.academics.map((item) => <li key={item}>{item}</li>)}</ul><p className="eyebrow course-label">Tools I work with</p><div className="tag-row">{education.coursework.map((course) => <span key={course}>{course}</span>)}</div></aside>
-          </Reveal>
-        </Section>
-
-        <section id="contact" className="contact-section">
-          <Reveal>
-          <p className="eyebrow">Get in touch</p>
-          <h2>Interested in working together?</h2>
-          <p className="contact-intro">Let’s connect about robotics research, engineering, or summer 2027 internship opportunities.</p>
-          <div className="contact-actions">
-            <ExternalLink link={{ label: 'Email me', href: `mailto:${profile.email}` }} className="primary-action" />
-            <ExternalLink link={{ label: 'LinkedIn', href: profile.linkedin }} className="text-action" />
-            <ExternalLink link={{ label: 'GitHub', href: profile.github }} className="text-action" />
-          </div>
-          </Reveal>
-        </section>
-      </main>
-      <footer><span>© {new Date().getFullYear()} {profile.name}</span><a href={`mailto:${profile.email}`}>{profile.email}</a><div><a href={profile.github} target="_blank" rel="noreferrer" aria-label="GitHub"><Github size={18} /></a><a href={profile.linkedin} target="_blank" rel="noreferrer" aria-label="LinkedIn"><Linkedin size={18} /></a><a href={`mailto:${profile.email}`} aria-label="Email"><Mail size={18} /></a></div></footer>
-    </div>
-    </MotionConfig>
-  );
+  return <div id="top">
+    <a href="#research" className="skip">Skip to research</a>
+    <Header />
+    <main>
+      <Introduction />
+      <Research />
+      <Projects />
+      <About />
+      <section id="contact">
+        <h2>Get in touch</h2>
+        <p>I’m looking for a summer 2027 internship in robotics or software engineering.</p>
+        <Link href={`mailto:${profile.email}`} label="Email">{profile.email} <Arrow /></Link>
+      </section>
+    </main>
+    <footer>
+      <span>Austin, TX &nbsp;·&nbsp; Updated December 2026</span>
+      <a href="#top">Back to top <Arrow direction="up" /></a>
+    </footer>
+  </div>
 }
 
-export default App;
+export default App
