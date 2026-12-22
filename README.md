@@ -19,16 +19,15 @@ npm run preview
 - Replace `public/resume/jayaditya-vetsa-resume.pdf` with the intended public copy. The current file is the December 2026 internship résumé.
 - Typography and responsive layout live in `src/index.css`. Newsreader and DM Sans are served locally through Fontsource.
 
-## Media
+## Project figures
 
-Research charts use the reported benchmark values. The SplineFlow-Panda video and poster come from the [public comparison of two measured MuJoCo runs](https://github.com/JayadityaVetsa/SplineFlow-Panda/blob/main/docs/assets/action-representation-comparison.gif).
+Edit the project figures in `src/components/ProjectFigures.tsx`.
 
-Each additional project has a matching MP4 and WebP in `public/demos`. The player requests the MP4 when someone opens a demo. Update the project’s `demo` entry when changing the clip or its source.
-
-- FinDash, Gridwatch and QuantifyIQ show the local interfaces with sample inputs. Financial Tools AI uses archived guide screenshots.
-- The drone clip uses saved simulator frames. SphereShield shows a PyBullet rendering of validation pose 3 and its correction, with interpolated poses between them.
-- PatchProof, the order book, RTL FIFO and action recognition replay the Axios benchmark, simulation snapshots, C reference vectors and validation accuracy histories. The identity gateway replay uses response codes from a local test.
-- The statistical arbitrage replay uses the June 17, 2026 baseline equity file for the mixed eight-stock basket. The project README reports a separate consumer staples experiment.
+- SplineFlow-Panda uses the direction-change benchmark from `benchmark-direction-change-20260801T035145Z`. At each waypoint time, take the first sample at or after the waypoint, compute the 3D distance between executed and commanded positions, and keep the larger of the two layout errors. The chart shows centimeters.
+- PatchProof summarizes the targeted tests in [the benchmark report](https://github.com/JayadityaVetsa/PatchProof/blob/main/docs/benchmarks/index.md). The full-suite results were inconclusive.
+- The strategy chart uses the eight evaluation rows in `reports/alpha/REPORT.md` from the November simulator study. These are synthetic results after costs. Each scenario uses 50 runs of 4,000 events.
+- The market buy example follows the simulator’s three-level order book test with ten units per ask and a one-cent tick. The slider varies the buy size against the same starting book.
+- `public/projects` contains a screenshot from the FinDash demo with sample data and frame 00003 of the drone simulator’s map 1 baseline.
 
 ## Analytics
 

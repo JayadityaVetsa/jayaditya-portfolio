@@ -132,93 +132,79 @@ export type Project = {
   extra?: [string, string]
 }
 
-export type DemoProject = Project & {
-  demo: { file: string; kind: string; caption: string }
-}
-
 export const spline: Project = {
   title: 'SplineFlow-Panda',
   period: 'Aug 2026',
-  summary: 'I asked a simulated robot arm to follow the same path at twice its usual speed. With step-by-step commands, it missed the target in both trials. With a smooth curve, it finished both runs in five seconds and stayed within the required 2 cm at each checkpoint.',
+  summary: 'I gave a simulated robot arm five seconds to finish a ten-second path. I kept the MuJoCo controller at 100 Hz and changed how I sent commands. On both layouts, the arm missed the final target with step commands and reached it with a smooth B-spline.',
   repo: 'SplineFlow-Panda',
   extra: ['Dashboard', 'https://splineflow-panda-z8mhg6j3bgnwsxlinc6rpy.streamlit.app/'],
 }
 
-export const projects: DemoProject[] = [
-  {
-    title: 'PatchProof',
-    period: 'Jun – Jul 2026',
-    summary: 'Would a new test have caught the original bug? My tool runs the same test before and after a fix and reports whether the result changed.',
-    repo: 'PatchProof',
-    extra: ['npm', 'https://www.npmjs.com/package/@jayadityavetsa/patchproof'],
-    demo: { file: 'patch', kind: 'Benchmark replay', caption: 'An Axios test failed before the fix and passed afterward. Other tests timed out, so PatchProof kept the full suite’s result separate.' },
-  },
-  {
-    title: 'Limit order book simulator',
-    period: 'Jun – Nov 2026',
-    summary: 'I simulated how buy and sell orders line up, trade and get canceled. My C++ queue matched the Python version on all 10,000 randomized checks and 320 replays.',
-    repo: 'queue-reactive-limit-order-book-market-simulator',
-    demo: { file: 'orders', kind: 'Simulation replay', caption: 'Ten simulated minutes of orders. Each line shows the total quantity waiting to buy or sell across all price levels. The gap shows which side has more waiting.' },
-  },
-  {
-    title: 'FinDash',
-    period: 'Mar 2026 – present',
-    summary: 'A market dashboard you can rearrange. I built the APIs that save each layout in PostgreSQL and added recovery for edits that haven’t reached the server yet.',
-    repo: 'FinDashDesign',
-    extra: ['Try demo', 'https://fin-dash-design-ad43.vercel.app/demo'],
-    demo: { file: 'findash', kind: 'Screen recording', caption: 'Changing the chart’s time range and dragging the watchlist in FinDash’s public demo. The prices, holdings and news are sample data.' },
-  },
-  {
-    title: 'AI Grand Prix drone',
-    period: 'Summer 2026 – present',
-    summary: 'I’m using camera images and motion sensors to guide a simulated racing drone. When a gate slips out of view, the controller has to find it again.',
-    repo: 'AiGP-drone-comp',
-    demo: { file: 'drone', kind: 'Simulator footage', caption: 'The green outline marks the gate the controller is tracking. The yellow dots mark its corners. This is a short approach from a tuning run, shown at 10 saved frames per second.' },
-  },
-  {
-    title: 'Robot SphereShield',
-    period: 'Jul 2026',
-    summary: 'I modeled a robot arm with 61 spheres to spot collisions. In 20,000 simulated poses, it caught all 2,479 collisions and flagged 1,144 safe poses by mistake.',
-    repo: 'Robot-SphereShield',
-    demo: { file: 'sphere', kind: 'PyBullet visualization', caption: 'The same pose appears as a robot and as spheres. Red marks overlaps. The animation interpolates from a self-collision to the corrected pose that passed the simulator’s collision check.' },
-  },
-]
+export const patchProof: Project = {
+  title: 'PatchProof',
+  period: 'Jun – Jul 2026',
+  summary: 'Would the new test have caught the original bug? PatchProof runs it in two separate Git worktrees. A useful regression test fails on the old code and passes after the fix.',
+  repo: 'PatchProof',
+  extra: ['npm', 'https://www.npmjs.com/package/@jayadityavetsa/patchproof'],
+}
 
-export const archive: DemoProject[] = [
+export const orderBook: Project = {
+  title: 'Limit order book simulator',
+  period: 'Jun – Nov 2026',
+  summary: 'I used the queues at eight price levels to forecast where the price would be 20 events later. The strategy trades only when the forecast covers the spread, fees and a safety margin. I tested it on 400 simulated runs.',
+  repo: 'queue-reactive-limit-order-book-market-simulator',
+}
+
+export const finDash: Project = {
+  title: 'FinDash',
+  period: 'Mar 2026 – present',
+  summary: 'I built a dashboard you can rearrange. The API saves layouts in PostgreSQL, and the browser recovers edits that haven’t reached the server yet. The demo uses sample data.',
+  repo: 'FinDashDesign',
+  extra: ['Try demo', 'https://fin-dash-design-ad43.vercel.app/demo'],
+}
+
+export const drone: Project = {
+  title: 'AI Grand Prix drone',
+  period: 'Summer 2026 – present',
+  summary: 'The yellow dots are the four corners my drone uses to estimate the gate’s position. I’m combining that camera estimate with motion sensor readings to steer through the course in simulation.',
+  repo: 'AiGP-drone-comp',
+}
+
+export const sphereShield: Project = {
+  title: 'Robot SphereShield',
+  period: 'Jul 2026',
+  summary: 'I modeled a robot arm with 61 spheres to spot collisions. In 20,000 simulated poses, it caught all 2,479 collisions and flagged 1,144 safe poses by mistake.',
+  repo: 'Robot-SphereShield',
+}
+
+export const archive: Project[] = [
   {
     title: 'RTL FIFO Check', period: 'Oct 2026', repo: 'rtl-fifo-check',
     summary: 'I checked a four-slot hardware queue against a C model. A bug I added on purpose dropped an incoming value when a full queue received a read and a write together.',
-    demo: { file: 'fifo', kind: 'Test replay', caption: 'Watch cycle 7. Reading 11 frees a slot for 55. The reference queue keeps all four entries, while the faulty version loses 55.' },
   },
   {
     title: 'Statistical arbitrage', period: 'Jun 2026', repo: 'cross-sectional-statistical-arbitrage',
     summary: 'I tested whether stocks that moved out of step with the market would move back. The simulator tracks how trading costs affect the result.',
-    demo: { file: 'backtest', kind: 'Backtest replay', caption: 'In this eight-stock simulation, $1 fell to about $0.48 from January 2020 to June 2026. This run used a different mix of stocks from the consumer staples example on GitHub.' },
   },
   {
     title: 'Action recognition', period: 'Apr 2026', repo: 'AvaActionRecognition',
     summary: 'Can you tell someone is walking from a single frame? I compared two models on 15 kinds of actions from the AVA dataset.',
-    demo: { file: 'action', kind: 'Training replay', caption: 'Each dot shows the share of validation examples the model classified correctly after a pass through the training data. The two runs had different lengths.' },
   },
   {
     title: 'Identity gateway', period: '2026', repo: 'secure-fastapi-identity-gateway',
     summary: 'I built a FastAPI service that checks who’s signed in and which records they can see.',
-    demo: { file: 'access', kind: 'Local test replay', caption: 'A test user could open their profile but couldn’t read the audit log. An administrator could. The numbers are HTTP responses from a local test with temporary accounts.' },
   },
   {
     title: 'Gridwatch AI', period: '2026', repo: 'Gridwatch-AI',
     summary: 'A map of the U.S. power grid with a three-day risk outlook based on electricity demand and weather.',
-    demo: { file: 'gridwatch', kind: 'Screen recording', caption: 'Selecting regions and exploring the 72-hour outlook in the dashboard. All values in this demo are simulated to illustrate the interface.' },
   },
   {
     title: 'QuantifyIQ', period: '2024 – 2026', repo: 'quant-iq-vision-08',
     summary: 'I co-founded this portfolio analysis app and built charts, simulations and historical stress tests.',
-    demo: { file: 'quantify', kind: 'Screen recording', caption: 'Setting up a sample portfolio. As I add two holdings, the form checks whether their weights add up to 100%.' },
   },
   {
     title: 'Financial Tools AI', period: '2024 – 2025', repo: 'FinancialTools',
     summary: 'I co-founded a free site where new investors could try valuation models. It reached 20,000 monthly users and appeared in the Young Investors Society newsletter.',
     extra: ['Live site', 'https://financetoolsai.pythonanywhere.com/'],
-    demo: { file: 'finance', kind: 'Archived walkthrough', caption: 'Screens from the original guide show how a growth assumption feeds into a discounted cash flow model. All figures are historical examples.' },
   },
 ]

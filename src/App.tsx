@@ -1,10 +1,11 @@
-import { useId, useRef, useState, type ReactNode } from 'react'
+import { useId, useState, type ReactNode } from 'react'
 import { track } from '@vercel/analytics'
 import { FaGithub, FaLinkedin } from 'react-icons/fa6'
 import {
-  archive, papers, profile, projects, spline, studies,
-  type DemoProject, type Measurement, type Project,
+  archive, papers, profile, spline, studies, patchProof, orderBook, finDash, drone, sphereShield,
+  type Measurement, type Project,
 } from './data/portfolio'
+import { OrderBookFigure, PatchFigure, SplineFigure } from './components/ProjectFigures'
 
 function Arrow({ direction = 'out' }: { direction?: 'out' | 'left' | 'right' | 'up' }) {
   return <svg className={`arrow ${direction}`} width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
@@ -148,68 +149,53 @@ function ProjectLinks({ project }: { project: Project }) {
   </div>
 }
 
-function ProjectRow({ project }: { project: DemoProject }) {
-  const dialog = useRef<HTMLDialogElement>(null)
-  const video = useRef<HTMLVideoElement>(null)
-  const { file, kind, caption } = project.demo
-  const poster = `/demos/${file}.webp`
-  function playDemo() {
-    dialog.current?.showModal()
-    const player = video.current!
-    player.src = `/demos/${file}.mp4`
-    // Native controls remain available when autoplay is restricted.
-    player.play().catch(() => {})
-  }
-  function stopDemo() {
-    const player = video.current!
-    player.pause()
-    player.removeAttribute('src')
-    player.load()
-  }
+function ProjectRow({ project }: { project: Project }) {
   return <article className="project-row">
-    <button type="button" className="demo-thumb" onClick={playDemo}
-      aria-label={`Play ${project.title} demo`} aria-haspopup="dialog">
-      <img src={poster} alt="" loading="lazy" width="480" height="270" />
-      <svg aria-hidden="true" width="36" height="36" viewBox="0 0 36 36">
-        <circle cx="18" cy="18" r="17" fill="currentColor" stroke="white" />
-        <path d="M15 11.5 25 18 15 24.5Z" fill="white" />
-      </svg>
-    </button>
     <div className="project-info">
       <h3>{project.title}</h3><span>{project.period}</span>
       <ProjectLinks project={project} />
     </div>
     <p>{project.summary}</p>
-    <dialog ref={dialog} aria-labelledby={file+'-title'} aria-describedby={file+'-caption'} onClose={stopDemo}
-      onClick={event => { if (event.target === event.currentTarget) dialog.current?.close() }}>
-      <div className="demo-body">
-        <div className="demo-header">
-          <h3 id={file+'-title'}>{project.title}</h3>
-          <button type="button" aria-label="Close demo" onClick={() => dialog.current?.close()}>×</button>
-        </div>
-        <video ref={video} playsInline muted controls preload="none" aria-label={`${project.title} · ${kind}`} />
-        <p id={file+'-caption'}><strong>{kind}.</strong> {caption}</p>
-      </div>
-    </dialog>
+  </article>
+}
+
+function ProjectFeature({ project, children }: { project: Project; children: ReactNode }) {
+  return <article className="feature">
+    <div>
+      <span>{project.period}</span>
+      <h3>{project.title}</h3>
+      <p>{project.summary}</p>
+      <ProjectLinks project={project} />
+    </div>
+    {children}
+  </article>
+}
+
+function StillProject({ project, src, alt }: { project: Project; src: string; alt: string }) {
+  return <article className="project-info">
+    <a href={src} target="_blank" rel="noreferrer" aria-label={`Open full-size image of ${project.title}`}>
+      <img src={src} alt={alt} loading="lazy" />
+    </a>
+    <span>{project.period}</span>
+    <h3>{project.title}</h3>
+    <p>{project.summary}</p>
+    <ProjectLinks project={project} />
   </article>
 }
 
 function Projects() {
   return <section id="work">
     <h2>Projects</h2>
-    <article className="feature">
-      <div>
-        <span>{spline.period}</span>
-        <h3>{spline.title}</h3>
-        <p>{spline.summary}</p>
-        <ProjectLinks project={spline} />
-      </div>
-      <figure>
-        <video controls playsInline muted preload="none" poster="/splineflow.webp" src="/splineflow.mp4" width="640" height="240" aria-label="Side-by-side MuJoCo simulations of a Franka Panda arm at twice the speed" />
-        <figcaption><span>Step-by-step · 0 of 2 passed</span><span>Smooth curve · 2 of 2 passed</span></figcaption>
-      </figure>
-    </article>
-    {projects.map(project => <ProjectRow project={project} key={project.repo} />)}
+    <ProjectFeature project={spline}><SplineFigure /></ProjectFeature>
+    <ProjectFeature project={patchProof}><PatchFigure /></ProjectFeature>
+    <ProjectFeature project={orderBook}><OrderBookFigure /></ProjectFeature>
+    <div className="stills">
+      <StillProject project={finDash} src="/projects/findash.png"
+        alt="FinDash watchlist, one-month price and volume chart, and example holdings" />
+      <StillProject project={drone} src="/projects/drone.jpg"
+        alt="Simulated drone camera with the tracked gate outlined in green and its corners marked in yellow" />
+    </div>
+    <ProjectRow project={sphereShield} />
     <details className="archive">
       <summary>More projects ({archive.length})</summary>
       {archive.map(project => <ProjectRow project={project} key={project.repo} />)}
