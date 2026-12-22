@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 576" width="1024" height="576" role="img" aria-labelledby="title desc">
+  <title id="title">FinDash — Background portfolio jobs</title>
+  <desc id="desc">The optional Spring Boot service commits the job and outbox together. The dispatcher sends only a run ID via SQS. The worker checks the run state to handle duplicate deliveries.</desc>
+  <defs>
+    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="12" cy="12" r="1.1" fill="#354a4b"/></pattern>
+    <marker id="arrow" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0 0 6 3 0 6z" fill="#82dec2"/></marker>
+    <style>
+      text { font: 600 26px Arial, sans-serif; fill: #f5f7f4 }
+      .title { font-size: 32px; letter-spacing: -.8px }
+      .small { font: 21px Arial, sans-serif; fill: #c3d5d4 }
+      .label { font: bold 18px 'Courier New', monospace; fill: #9ae6cc; letter-spacing: 1.2px }
+      .node { fill: #172b30; stroke: #476164; stroke-width: 1.5 }
+      .active { fill: #123d39; stroke: #6bceb1; stroke-width: 2 }
+      .symbol { stroke: #86e3c6; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; fill: none }
+      .flow { fill: none; stroke: #82dec2; stroke-width: 3; marker-end: url(#arrow) }
+    </style>
+  </defs>
+  <rect width="1024" height="576" fill="#0d1c21"/>
+  <rect width="1024" height="576" fill="url(#grid)"/>
+  <path fill="#83e7c6" d="M40 60V45l8-4v19zm12 0V39l8-4v25zm12 0V33l8-4v31z"/>
+  <text class="title" x="86" y="57">FinDash</text>
+  <path stroke="#476164" stroke-width="2" d="M228 30v34"/>
+  <text class="title" x="251" y="57">Background portfolio jobs</text>
+  <path d="M40 88H984" stroke="#344e50"/>
+  <text class="label" x="40" y="129">OPTIONAL ANALYTICS SERVICE</text>
+  <g transform="translate(40 148)">
+    <rect class="node" width="267" height="120" rx="12"/>
+    <g class="symbol" transform="translate(20 22) scale(.82)"><path d="M10 9 1 18l9 9 M26 9l9 9-9 9 M22 3 14 33"/></g>
+    <text x="62" y="47">Spring Boot</text>
+    <text class="small" x="20" y="88">Signed API request</text>
+  </g>
+  <path class="flow" d="M307 208H356"/>
+  <g transform="translate(363 148)">
+    <rect class="active" width="298" height="120" rx="12"/>
+    <g class="symbol" transform="translate(20 22) scale(.82)"><ellipse cx="18" cy="8" rx="15" ry="6"/><path d="M3 8v20a15 6 0 0 0 30 0V8 M3 18a15 6 0 0 0 30 0"/></g>
+    <text x="62" y="47">PostgreSQL</text>
+    <text class="small" x="20" y="88">Run + outbox · one commit</text>
+  </g>
+  <path class="flow" d="M661 208H710"/>
+  <g transform="translate(717 148)">
+    <rect class="node" width="267" height="120" rx="12"/>
+    <g class="symbol" transform="translate(20 22) scale(.82)"><path d="M1 17 34 2 21 34l-5-13z M16 21 34 2"/></g>
+    <text x="62" y="47">Dispatcher</text>
+    <text class="small" x="20" y="88">Retry with backoff</text>
+  </g>
+  <path class="flow" d="M850 268V353"/>
+  <text class="small" x="758" y="321">Run ID</text>
+  <text class="label" x="40" y="339">COMPLETION</text>
+  <g transform="translate(717 360)">
+    <rect class="node" width="267" height="120" rx="12"/>
+    <g class="symbol" transform="translate(20 22) scale(.82)"><rect x="0" y="5" width="8" height="26" rx="2"/><rect x="14" y="5" width="8" height="26" rx="2"/><rect x="28" y="5" width="8" height="26" rx="2"/></g>
+    <text x="62" y="47">SQS queue</text>
+    <text class="small" x="20" y="88">ElasticMQ locally</text>
+  </g>
+  <path class="flow" d="M717 420H668"/>
+  <g transform="translate(363 360)">
+    <rect class="active" width="298" height="120" rx="12"/>
+    <g class="symbol" transform="translate(20 22) scale(.82)"><path d="M16 6H4v24h28V18 M12 17l6 6L34 4"/></g>
+    <text x="62" y="47">Worker</text>
+    <text class="small" x="20" y="88">Check run before writing</text>
+  </g>
+  <path class="flow" d="M363 420H314"/>
+  <g transform="translate(40 360)">
+    <rect class="node" width="267" height="120" rx="12"/>
+    <g class="symbol" transform="translate(20 22) scale(.82)"><circle cx="18" cy="18" r="3"/><path d="M11 11a10 10 0 0 0 0 14 M25 11a10 10 0 0 1 0 14 M6 6a17 17 0 0 0 0 24 M30 6a17 17 0 0 1 0 24"/></g>
+    <text x="62" y="47">WebSocket</text>
+    <text class="small" x="20" y="88">Notify the owner</text>
+  </g>
+  <path class="flow" d="M496 268v85"/>
+  <path class="flow" d="M528 360v-85"/>
+  <text x="549" y="321" class="small">Run state</text>
+  <path d="M850 480v47H717" class="flow"/>
+  <text class="small" x="696" y="534" text-anchor="end">Repeated failures go to a dead-letter queue</text>
+</svg>

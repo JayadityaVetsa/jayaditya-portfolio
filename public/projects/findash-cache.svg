@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 576" width="1024" height="576" role="img" aria-labelledby="title desc">
+  <title id="title">FinDash — Sharing a filing read</title>
+  <desc id="desc">A shared Java future coalesces concurrent requests for one ticker. In three 50-request cold-cache tests, source reads fell from 17, 32 and 39 to one in every trial.</desc>
+  <defs>
+    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="12" cy="12" r="1.1" fill="#354a4b"/></pattern>
+    <marker id="arrow" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0 0 6 3 0 6z" fill="#82dec2"/></marker>
+    <style>
+      text { font: 600 26px Arial, sans-serif; fill: #f5f7f4 }
+      .title { font-size: 32px; letter-spacing: -.8px }
+      .small { font: 21px Arial, sans-serif; fill: #c3d5d4 }
+      .label { font: bold 18px 'Courier New', monospace; fill: #9ae6cc; letter-spacing: 1.2px }
+      .node { fill: #172b30; stroke: #476164; stroke-width: 1.5 }
+      .active { fill: #123d39; stroke: #6bceb1; stroke-width: 2 }
+      .symbol { stroke: #86e3c6; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; fill: none }
+      .flow { fill: none; stroke: #82dec2; stroke-width: 3; marker-end: url(#arrow) }
+    </style>
+  </defs>
+  <rect width="1024" height="576" fill="#0d1c21"/>
+  <rect width="1024" height="576" fill="url(#grid)"/>
+  <path fill="#83e7c6" d="M40 60V45l8-4v19zm12 0V39l8-4v25zm12 0V33l8-4v31z"/>
+  <text class="title" x="86" y="57">FinDash</text>
+  <path stroke="#476164" stroke-width="2" d="M228 30v34"/>
+  <text class="title" x="251" y="57">Sharing a filing read</text>
+  <path d="M40 88H984" stroke="#344e50"/>
+  <text class="label" x="40" y="129">50 CONCURRENT REQUESTS · ONE TICKER · COLD CACHE</text>
+  <g transform="translate(40 148)">
+    <rect class="node" width="264" height="120" rx="12"/>
+    <g class="symbol" transform="translate(20 22) scale(.82)"><ellipse cx="18" cy="8" rx="15" ry="6"/><path d="M3 8v20a15 6 0 0 0 30 0V8 M3 18a15 6 0 0 0 30 0"/></g>
+    <text x="62" y="47">Redis miss</text>
+    <text class="small" x="20" y="88">GET /v1/filings/AAPL</text>
+  </g>
+  <path class="flow" d="M304 208H353"/>
+  <g transform="translate(360 148)">
+    <rect class="active" width="304" height="120" rx="12"/>
+    <g class="symbol" transform="translate(20 22) scale(.82)"><path d="M4 7h29M4 18h29M4 29h29"/><g fill="#102a2b"><circle cx="14" cy="7" r="4"/><circle cx="25" cy="18" r="4"/><circle cx="10" cy="29" r="4"/></g></g>
+    <text x="62" y="47">Shared future</text>
+    <text class="small" x="20" y="88">One per ticker per JVM</text>
+  </g>
+  <path class="flow" d="M664 208H713"/>
+  <g transform="translate(720 148)">
+    <rect class="node" width="264" height="120" rx="12"/>
+    <g class="symbol" transform="translate(20 22) scale(.82)"><path d="M2 6h18l8 8v22H2z M20 6v9h8 M8 22h14 M8 28h9 M9 1h15l9 9v20"/></g>
+    <text x="62" y="47">Filing source</text>
+    <text class="small" x="20" y="88">One snapshot read</text>
+  </g>
+  <text class="label" x="40" y="327">SOURCE READS PER TRIAL</text>
+  <text class="small" x="40" y="380">Before sharing</text>
+  <text class="small" x="40" y="435">After sharing</text>
+  <g transform="translate(245 355)">
+    <rect width="81.6" height="30" rx="3" fill="#edab72"/>
+    <text x="93.6" y="25">17</text>
+    <rect y="55" width="4.8" height="30" rx="2" fill="#83e7c6"/>
+    <text x="17" y="80">1</text>
+    <text class="small" y="122">Trial 1</text>
+  </g>
+  <g transform="translate(500 355)">
+    <rect width="153.6" height="30" rx="3" fill="#edab72"/>
+    <text x="165.6" y="25">32</text>
+    <rect y="55" width="4.8" height="30" rx="2" fill="#83e7c6"/>
+    <text x="17" y="80">1</text>
+    <text class="small" y="122">Trial 2</text>
+  </g>
+  <g transform="translate(755 355)">
+    <rect width="187.2" height="30" rx="3" fill="#edab72"/>
+    <text x="199.2" y="25">39</text>
+    <rect y="55" width="4.8" height="30" rx="2" fill="#83e7c6"/>
+    <text x="17" y="80">1</text>
+    <text class="small" y="122">Trial 3</text>
+  </g>
+  <path d="M40 503H984" stroke="#344e50"/>
+  <text class="small" x="40" y="545">Local k6 benchmark · Spring Boot filing API · 40 ms simulated source delay</text>
+</svg>

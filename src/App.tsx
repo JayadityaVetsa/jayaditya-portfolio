@@ -6,6 +6,7 @@ import {
   type Measurement, type Project,
 } from './data/portfolio'
 import { OrderBookFigure, PatchFigure, SplineFigure } from './components/ProjectFigures'
+import FinDashGallery from './components/FinDashGallery'
 
 function Arrow({ direction = 'out' }: { direction?: 'out' | 'left' | 'right' | 'up' }) {
   return <svg className={`arrow ${direction}`} width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
@@ -171,11 +172,9 @@ function ProjectFeature({ project, children }: { project: Project; children: Rea
   </article>
 }
 
-function StillProject({ project, src, alt }: { project: Project; src: string; alt: string }) {
+function StillProject({ project, children }: { project: Project; children: ReactNode }) {
   return <article className="project-info">
-    <a href={src} target="_blank" rel="noreferrer" aria-label={`Open full-size image of ${project.title}`}>
-      <img src={src} alt={alt} loading="lazy" />
-    </a>
+    {children}
     <span>{project.period}</span>
     <h3>{project.title}</h3>
     <p>{project.summary}</p>
@@ -190,10 +189,13 @@ function Projects() {
     <ProjectFeature project={patchProof}><PatchFigure /></ProjectFeature>
     <ProjectFeature project={orderBook}><OrderBookFigure /></ProjectFeature>
     <div className="stills">
-      <StillProject project={finDash} src="/projects/findash.png"
-        alt="FinDash watchlist, one-month price and volume chart, and example holdings" />
-      <StillProject project={drone} src="/projects/drone.jpg"
-        alt="Simulated drone camera with the tracked gate outlined in green and its corners marked in yellow" />
+        <StillProject project={finDash}><FinDashGallery /></StillProject>
+        <StillProject project={drone}>
+          <a href="/projects/drone.jpg" target="_blank" rel="noreferrer" aria-label={`Open full-size image of ${drone.title}`}>
+            <img src="/projects/drone.jpg" loading="lazy"
+              alt="Simulated drone camera with the tracked gate outlined in green and its corners marked in yellow" />
+          </a>
+        </StillProject>
     </div>
     <ProjectFeature project={sphereShield}>
       <figure className="sphere-demo">

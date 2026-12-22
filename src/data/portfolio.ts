@@ -158,9 +158,9 @@ export const orderBook: Project = {
 export const finDash: Project = {
   title: 'FinDash',
   period: 'Mar 2026 – present',
-  summary: 'I built a dashboard you can rearrange. The API saves layouts in PostgreSQL, and the browser recovers edits that haven’t reached the server yet. The demo uses sample data.',
+  summary: 'I built a research notebook that turns SEC filings into five-year forecasts. Change a growth assumption and the cash flows and valuation update together. Python cells run in your browser.',
   repo: 'FinDashDesign',
-  extra: ['Try demo', 'https://fin-dash-design-ad43.vercel.app/demo'],
+  extra: ['Open FinDash', 'https://fin-dash-design-ad43.vercel.app/'],
 }
 
 export const drone: Project = {
