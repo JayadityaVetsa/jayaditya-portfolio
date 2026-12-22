@@ -195,7 +195,14 @@ function Projects() {
       <StillProject project={drone} src="/projects/drone.jpg"
         alt="Simulated drone camera with the tracked gate outlined in green and its corners marked in yellow" />
     </div>
-    <ProjectRow project={sphereShield} />
+    <ProjectFeature project={sphereShield}>
+      <figure className="sphere-demo">
+        <video controls playsInline muted preload="none" poster="/demos/sphere.webp"
+          src="/demos/sphere.mp4" aria-label="SphereShield robot arm collision and corrected pose in PyBullet"
+          aria-describedby="sphere-caption" />
+        <figcaption id="sphere-caption">Red marks where the arm collides with itself. The animation moves from that pose to one that passed the collision check.</figcaption>
+      </figure>
+    </ProjectFeature>
     <details className="archive">
       <summary>More projects ({archive.length})</summary>
       {archive.map(project => <ProjectRow project={project} key={project.repo} />)}

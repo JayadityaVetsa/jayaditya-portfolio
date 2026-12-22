@@ -1,6 +1,6 @@
 # Jayaditya Vetsa
 
-A personal portfolio built with React, TypeScript and Vite. The site leads with robotics work at UT Austin and UT Dallas, followed by papers, projects, campus teams and contact information.
+[Jayaditya Vetsa’s portfolio](https://jayaditya-portfolio.vercel.app/) is built with React, TypeScript and Vite. The site leads with robotics work at UT Austin and UT Dallas, followed by papers, projects, campus teams and contact information.
 
 ## Development
 
@@ -11,6 +11,8 @@ npm run lint
 npm run build
 npm run preview
 ```
+
+The production build renders the React portfolio to HTML at build time. React hydrates that markup in the browser. If the public domain changes, update the canonical and profile metadata in `index.html`, `public/robots.txt` and `public/sitemap.xml`.
 
 ## Updating the site
 
@@ -27,6 +29,7 @@ Edit the project figures in `src/components/ProjectFigures.tsx`.
 - PatchProof summarizes the targeted tests in [the benchmark report](https://github.com/JayadityaVetsa/PatchProof/blob/main/docs/benchmarks/index.md). The full-suite results were inconclusive.
 - The strategy chart uses the eight evaluation rows in `reports/alpha/REPORT.md` from the November simulator study. These are synthetic results after costs. Each scenario uses 50 runs of 4,000 events.
 - The market buy example follows the simulator’s three-level order book test with ten units per ask and a one-cent tick. The slider varies the buy size against the same starting book.
+- SphereShield uses the original PyBullet clip and poster in `public/demos`. It interpolates between a colliding pose and its checked correction.
 - `public/projects` contains a screenshot from the FinDash demo with sample data and frame 00003 of the drone simulator’s map 1 baseline.
 
 ## Analytics
